@@ -8,11 +8,10 @@ const roleLabels = {
 };
 
 export function ProfilePage({ session, userRole, onBack, onSignOut }) {
-  const [profile, setProfile] = useState(null);
   const [clubs, setClubs] = useState([]);
   const [requests, setRequests] = useState([]);
   const [events, setEvents] = useState([]);
-  const [form, setForm] = useState({ fullName: '', avatarUrl: '', bio: '', campus: '', course: '' });
+  const [form, setForm] = useState({ fullName: '', bio: '', campus: '', course: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
@@ -23,7 +22,7 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
       setIsLoading(true);
       setError('');
       const [profileResult, membershipResult, createdEventsResult, attendanceEventsResult] = await Promise.all([
-        supabase.from('profiles').select('full_name, avatar_url, bio, campus, course').eq('id', session.user.id).single(),
+        supabase.from('profiles').select('full_name, bio, campus, course').eq('id', session.user.id).single(),
         supabase.from('membership_requests').select('id, status, clubs(name)').eq('student_id', session.user.id).order('created_at', { ascending: false }),
         supabase.from('events').select('id, title, venue, starts_at, clubs(name)').eq('created_by', session.user.id).order('starts_at'),
         supabase.from('event_attendance_requests').select('status, events(id, title, venue, starts_at, clubs(name))').eq('student_id', session.user.id),
@@ -33,10 +32,8 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
         setError(profileResult.error?.message || membershipResult.error?.message || createdEventsResult.error?.message || attendanceEventsResult.error.message);
       } else {
         const nextProfile = profileResult.data;
-        setProfile(nextProfile);
         setForm({
           fullName: nextProfile.full_name || '',
-          avatarUrl: nextProfile.avatar_url || '',
           bio: nextProfile.bio || '',
           campus: nextProfile.campus || '',
           course: nextProfile.course || '',
@@ -69,19 +66,18 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
       .from('profiles')
       .update({
         full_name: form.fullName.trim(),
-        avatar_url: form.avatarUrl.trim() || null,
         bio: form.bio.trim(),
         campus: form.campus.trim(),
         course: form.course.trim(),
         updated_at: new Date().toISOString(),
       })
       .eq('id', session.user.id)
-      .select('full_name, avatar_url, bio, campus, course')
+      .select('full_name, bio, campus, course')
       .single();
 
     if (saveError) setError(saveError.message);
     else {
-      setProfile(data);
+      setForm((current) => ({ ...current, fullName: data.full_name || '' }));
       setMessage('Profile updated successfully.');
     }
     setIsSaving(false);
@@ -90,20 +86,24 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
   return (
     <>
       <header className="navbar">
-        <button className="brand profile-back" type="button" onClick={onBack} aria-label="Back to dashboard">
+        <div className="brand">
           <span className="brand-mark">CC</span>
           <span>Campus Club Explorer</span>
-        </button>
-        <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
+        </div>
+        <div className="navbar-actions">
+          <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
+        </div>
       </header>
       <main className="profile-page">
+        <button className="profile-back-button" type="button" onClick={onBack}>
+          <span className="profile-back-arrow" aria-hidden="true">←</span>
+          <span>Back to dashboard</span>
+        </button>
         {isLoading ? <p className="loading-state">Loading your profile...</p> : (
           <>
             <section className="profile-header">
-              <div className="profile-avatar">
-                {form.avatarUrl
-                  ? <img src={form.avatarUrl} alt="" />
-                  : (form.fullName || session.user.email || 'U').charAt(0).toUpperCase()}
+              <div className="profile-avatar" aria-hidden="true">
+                {(form.fullName || session.user.email || 'U').charAt(0).toUpperCase()}
               </div>
               <div>
                 <p className="eyebrow">Account profile</p>
@@ -117,7 +117,6 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
               <form className="admin-panel profile-form" onSubmit={saveProfile}>
                 <div className="admin-panel-heading"><div><p className="eyebrow">Personal details</p><h2>Edit profile</h2></div></div>
                 <label>Full name<input value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} required /></label>
-                <label>Profile photo URL<input type="url" value={form.avatarUrl} onChange={(event) => updateField('avatarUrl', event.target.value)} placeholder="https://..." /></label>
                 <label>Bio<textarea value={form.bio} onChange={(event) => updateField('bio', event.target.value)} rows="4" maxLength="500" /></label>
                 <label>Campus<input value={form.campus} onChange={(event) => updateField('campus', event.target.value)} /></label>
                 <label>Course<input value={form.course} onChange={(event) => updateField('course', event.target.value)} /></label>
