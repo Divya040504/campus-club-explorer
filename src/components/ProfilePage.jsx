@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { ThemeToggle } from './ThemeToggle';
 
 const roleLabels = {
   student: 'Student',
@@ -9,23 +8,21 @@ const roleLabels = {
 };
 
 export function ProfilePage({ session, userRole, onBack, onSignOut }) {
-  const [profile, setProfile] = useState(null);
   const [clubs, setClubs] = useState([]);
   const [requests, setRequests] = useState([]);
   const [events, setEvents] = useState([]);
-  const [form, setForm] = useState({ fullName: '', avatarUrl: '', bio: '', campus: '', course: '' });
+  const [form, setForm] = useState({ fullName: '', bio: '', campus: '', course: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [selectedAvatar, setSelectedAvatar] = useState(null);
 
   useEffect(() => {
     async function loadProfileData() {
       setIsLoading(true);
       setError('');
       const [profileResult, membershipResult, createdEventsResult, attendanceEventsResult] = await Promise.all([
-        supabase.from('profiles').select('full_name, avatar_url, bio, campus, course').eq('id', session.user.id).single(),
+        supabase.from('profiles').select('full_name, bio, campus, course').eq('id', session.user.id).single(),
         supabase.from('membership_requests').select('id, status, clubs(name)').eq('student_id', session.user.id).order('created_at', { ascending: false }),
         supabase.from('events').select('id, title, venue, starts_at, clubs(name)').eq('created_by', session.user.id).order('starts_at'),
         supabase.from('event_attendance_requests').select('status, events(id, title, venue, starts_at, clubs(name))').eq('student_id', session.user.id),
@@ -35,10 +32,8 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
         setError(profileResult.error?.message || membershipResult.error?.message || createdEventsResult.error?.message || attendanceEventsResult.error.message);
       } else {
         const nextProfile = profileResult.data;
-        setProfile(nextProfile);
         setForm({
           fullName: nextProfile.full_name || '',
-          avatarUrl: nextProfile.avatar_url || '',
           bio: nextProfile.bio || '',
           campus: nextProfile.campus || '',
           course: nextProfile.course || '',
@@ -67,38 +62,22 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
     setIsSaving(true);
     setError('');
     setMessage('');
-    let avatarUrl = form.avatarUrl.trim() || null;
-    if (selectedAvatar) {
-      const extension = selectedAvatar.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const path = `${session.user.id}/avatar.${extension}`;
-      const { error: uploadError } = await supabase.storage.from('avatars').upload(path, selectedAvatar, { upsert: true, contentType: selectedAvatar.type });
-      if (uploadError) {
-        setError(`Could not upload profile photo: ${uploadError.message}`);
-        setIsSaving(false);
-        return;
-      }
-      const { data: publicUrlData } = supabase.storage.from('avatars').getPublicUrl(path);
-      avatarUrl = publicUrlData.publicUrl;
-    }
     const { data, error: saveError } = await supabase
       .from('profiles')
       .update({
         full_name: form.fullName.trim(),
-        avatar_url: avatarUrl,
         bio: form.bio.trim(),
         campus: form.campus.trim(),
         course: form.course.trim(),
         updated_at: new Date().toISOString(),
       })
       .eq('id', session.user.id)
-      .select('full_name, avatar_url, bio, campus, course')
+      .select('full_name, bio, campus, course')
       .single();
 
     if (saveError) setError(saveError.message);
     else {
-      setProfile(data);
-      setSelectedAvatar(null);
-      setForm((current) => ({ ...current, avatarUrl: data.avatar_url || '' }));
+      setForm((current) => ({ ...current, fullName: data.full_name || '' }));
       setMessage('Profile updated successfully.');
     }
     setIsSaving(false);
@@ -112,7 +91,6 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
           <span>Campus Club Explorer</span>
         </button>
         <div className="navbar-actions">
-          <ThemeToggle />
           <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
         </div>
       </header>
@@ -121,10 +99,8 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
           <>
             <button className="details-button profile-dashboard-button" type="button" onClick={onBack}>Back to dashboard</button>
             <section className="profile-header">
-              <div className="profile-avatar">
-                {form.avatarUrl
-                  ? <img src={form.avatarUrl} alt="" />
-                  : (form.fullName || session.user.email || 'U').charAt(0).toUpperCase()}
+              <div className="profile-avatar" aria-hidden="true">
+                {(form.fullName || session.user.email || 'U').charAt(0).toUpperCase()}
               </div>
               <div>
                 <p className="eyebrow">Account profile</p>
@@ -138,7 +114,6 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
               <form className="admin-panel profile-form" onSubmit={saveProfile}>
                 <div className="admin-panel-heading"><div><p className="eyebrow">Personal details</p><h2>Edit profile</h2></div></div>
                 <label>Full name<input value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} required /></label>
-                <label>Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setSelectedAvatar(event.target.files?.[0] || null)} /></label>
                 <label>Bio<textarea value={form.bio} onChange={(event) => updateField('bio', event.target.value)} rows="4" maxLength="500" /></label>
                 <label>Campus<input value={form.campus} onChange={(event) => updateField('campus', event.target.value)} /></label>
                 <label>Course<input value={form.course} onChange={(event) => updateField('course', event.target.value)} /></label>
