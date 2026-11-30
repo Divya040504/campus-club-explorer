@@ -71,6 +71,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .auth-form { display: grid; gap: 17px; }
 .auth-form label { color: var(--ink); display: grid; font-size: .85rem; font-weight: 700; gap: 7px; }
 .auth-form input { background: white; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); padding: 12px; }
+.password-field { display: grid; gap: 7px; }
+.password-input-wrap { position: relative; }
+.password-input-wrap input { padding-right: 46px; width: 100%; }
+.password-toggle { align-items: center; background: transparent; border: 0; border-radius: 4px; color: var(--muted); display: flex; height: 36px; justify-content: center; padding: 7px; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.password-toggle:hover { color: var(--ink); }
+.password-toggle svg { height: 20px; width: 20px; }
 .auth-form input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px #176b6622; outline: 0; }
 .auth-submit { background: var(--teal); border: 1px solid var(--teal); border-radius: 5px; color: white; font-weight: 700; margin-top: 5px; padding: 13px; }
 .auth-submit:hover { background: var(--teal-dark); border-color: var(--teal-dark); }

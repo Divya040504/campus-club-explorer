@@ -3,6 +3,7 @@ import { isSupabaseConfigured, supabase, supabaseConfigError } from '../lib/supa
 
 export function LoginPage() {
   const [isRegistering, setIsRegistering] = useState(false);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [selectedPortal, setSelectedPortal] = useState('student');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -109,10 +110,33 @@ export function LoginPage() {
             Campus email
             <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
           </label>
-          <label>
-            Password
-            <input type="password" minLength="6" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          </label>
+          <div className="password-field">
+            <label htmlFor="account-password">Password</label>
+            <div className="password-input-wrap">
+              <input
+                id="account-password"
+                type={isPasswordVisible ? 'text' : 'password'}
+                autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                minLength="6"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                onClick={() => setIsPasswordVisible((visible) => !visible)}
+                aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+                aria-pressed={isPasswordVisible}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {isPasswordVisible
+                    ? <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>
+                    : <><path d="m3 3 18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 3-.4" /></>}
+                </svg>
+              </button>
+            </div>
+          </div>
           {error && <p className="form-message error-message" role="alert">{error}</p>}
           {message && <p className="form-message success-message" role="status">{message}</p>}
           <button className="auth-submit" type="submit" disabled={isSubmitting}>
@@ -130,7 +154,7 @@ export function LoginPage() {
           </>
         )}
 
-        <button className="auth-switch" type="button" onClick={() => { setIsRegistering(!isRegistering); setSelectedPortal('student'); setError(''); setMessage(''); }}>
+        <button className="auth-switch" type="button" onClick={() => { setIsRegistering(!isRegistering); setIsPasswordVisible(false); setSelectedPortal('student'); setError(''); setMessage(''); }}>
           {isRegistering ? 'Already have an account? Sign in' : 'New student? Create an account'}
         </button>
       </section>
