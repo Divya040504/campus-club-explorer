@@ -86,18 +86,24 @@ export function ProfilePage({ session, userRole, onBack, onSignOut }) {
   return (
     <>
       <header className="navbar">
-        <button className="brand profile-back" type="button" onClick={onBack} aria-label="Back to dashboard">
+        <div className="brand">
           <span className="brand-mark">CC</span>
           <span>Campus Club Explorer</span>
-        </button>
+        </div>
         <div className="navbar-actions">
+          <button className="details-button profile-back-button" type="button" onClick={onBack}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+              <path d="M9 12h12" />
+            </svg>
+            <span>Back to dashboard</span>
+          </button>
           <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
         </div>
       </header>
       <main className="profile-page">
         {isLoading ? <p className="loading-state">Loading your profile...</p> : (
           <>
-            <button className="details-button profile-dashboard-button" type="button" onClick={onBack}>Back to dashboard</button>
             <section className="profile-header">
               <div className="profile-avatar" aria-hidden="true">
                 {(form.fullName || session.user.email || 'U').charAt(0).toUpperCase()}
