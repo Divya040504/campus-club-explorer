@@ -47,6 +47,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .profile-meta { margin: 0; opacity: .8; }
 .profile-avatar { align-items: center; background: var(--yellow); border-radius: 50%; color: var(--ink); display: flex; flex: 0 0 76px; font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; height: 76px; justify-content: center; width: 76px; }
 .profile-layout { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); }
+.profile-layout-single { grid-template-columns: minmax(0, 760px); }
 .profile-form { display: grid; gap: 15px; }
 .profile-form label { color: var(--ink); display: grid; font-size: .85rem; font-weight: 700; gap: 7px; }
 .profile-form input, .profile-form textarea { background: white; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); padding: 12px; }
@@ -167,6 +168,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .admin-row > div { display: grid; gap: 5px; min-width: 0; }
 .admin-row span { color: var(--muted); font-size: .72rem; overflow: hidden; text-overflow: ellipsis; }
 .admin-row select { background: white; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); min-width: 170px; padding: 9px; }
+.role-counts { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 22px; }
+.role-counts div { background: #f0f2ed; border-radius: 6px; display: grid; gap: 4px; padding: 14px; }
+.role-counts strong { color: var(--teal-dark); font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; }
+.role-counts span { color: var(--muted); font-size: .78rem; }
+.admin-user-search { display: grid; font-size: .82rem; font-weight: 700; gap: 7px; margin-bottom: 14px; max-width: 560px; }
+.admin-user-search input { background: white; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); padding: 11px 12px; width: 100%; }
+.admin-user-search input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px #176b6622; outline: 0; }
+.admin-user-row > div:first-child { flex: 1; }
+.admin-user-row > div > strong { overflow-wrap: anywhere; }
+.admin-user-row .account-status { font-size: .75rem; font-weight: 700; }
+.account-status.active { color: var(--teal-dark); }
+.account-status.inactive { color: #b54938; }
+.admin-user-controls { align-items: center; display: flex; flex-wrap: wrap; gap: 9px; }
+.admin-user-controls select { min-width: 150px; }
+.account-action-button { border: 1px solid transparent; border-radius: 5px; font-size: .8rem; font-weight: 700; padding: 9px 11px; }
+.account-action-button.deactivate { background: #fff1ed; border-color: #e8b6a9; color: #9c3d2c; }
+.account-action-button.reactivate { background: #e2f0e9; border-color: #a9cec0; color: var(--teal-dark); }
+.account-action-button:disabled { cursor: not-allowed; opacity: .5; }
 .assigned-clubs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .assigned-club { background: #eef3ed; border-left: 3px solid var(--teal); display: grid; gap: 6px; padding: 14px; }
 .assigned-club span { color: var(--muted); font-size: .8rem; }
@@ -249,4 +268,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .event-form-grid, .events-list { grid-template-columns: 1fr; }
   .event-description { grid-column: auto; }
   .events-heading-actions { align-items: stretch; flex-direction: column; }
+  .role-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-user-row { align-items: stretch; flex-direction: column; }
+  .admin-user-controls { justify-content: space-between; }
+  .admin-user-controls select { flex: 1; min-width: 130px; }
 }
